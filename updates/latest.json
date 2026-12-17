@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "version": "0.3.2",
+  "sha256": "3d3e425bdc1ab904c5b7f9ec1e8436be8fbda99143a42943814b7afa6493fe73",
+  "size": 43336,
+  "notes": "Primera versión distribuida online.\n• Actualización desde GitHub, con verificación SHA-256.\n• Conserva configuración, glosario y modelos.\n• Mantiene la nueva interfaz con botones redondeados y los símbolos I/O."
+}

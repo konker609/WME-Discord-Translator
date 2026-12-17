@@ -1,0 +1,12 @@
+{
+  "conservar": {
+    "Waze": "Waze", "WME": "WME", "WME Beta": "WME Beta", "WAL": "WAL",
+    "Wide-Angle Lens": "Wide-Angle Lens", "UR": "UR", "PUR": "PUR",
+    "SDK": "SDK", "SDK+": "SDK+", "Map Raid": "Map Raid", "FOCUSRaid": "FOCUSRaid",
+    "Warnings": "Warnings", "WME Checker Companion": "WME Checker Companion",
+    "Greasy Fork": "Greasy Fork", "Tampermonkey": "Tampermonkey",
+    "Waze Discuss": "Waze Discuss", "SCHOOL_ZONE": "SCHOOL_ZONE", "Discord": "Discord"
+  },
+  "en-es": {"Bypassed Warnings": "Avisos omitidos", "unsaved edits": "ediciones sin guardar", "school zone": "zona escolar", "stop points": "puntos de parada", "GPS traces": "trazas GPS"},
+  "es-en": {"avisos omitidos": "Bypassed Warnings", "ediciones sin guardar": "unsaved edits", "zona escolar": "school zone", "puntos de parada": "stop points", "trazas GPS": "GPS traces"}
+}

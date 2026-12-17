@@ -1,0 +1,93 @@
+﻿WME DISCORD TRANSLATOR 0.3.2 — konker609
+Instalación completa para Windows 10/11
+
+INSTALACIÓN DESDE CERO
+1. Cierra completamente el traductor anterior con Salir, incluso si está
+   oculto en la bandeja del sistema. Si iniciaba con Windows, desactiva
+   esa opción antes de cerrarlo.
+2. Conserva la carpeta antigua como copia de seguridad. Extrae este ZIP
+   en una carpeta nueva. Dentro de WME_Discord_Translator encontrarás
+   Instalar.bat y Abrir.bat.
+3. Si no tienes Python 3.12 de 64 bits, instálalo antes de continuar.
+4. Ejecuta Instalar.bat. Espera al mensaje «Instalacion terminada».
+   Instala las dependencias, prepara los modelos EN→ES y ES→EN y crea
+   el glosario inicial.
+5. Con el traductor cerrado, puedes copiar glosario.json y config.json de
+   tu carpeta antigua a la nueva para conservar términos y preferencias.
+   No copies .venv, archivos Python ni archivos BAT de la versión antigua.
+6. Ejecuta Abrir.bat. El título y el pie deben mostrar la versión 0.3.2.
+   Si lo deseas, activa Iniciar con Windows desde Ajustes.
+
+No necesitas aplicar ninguna actualización anterior. Necesitas Internet
+para instalar dependencias y descargar los modelos que falten. Después,
+la traducción funciona de forma local. Argos reutiliza los modelos de
+idioma ya instalados. El ZIP incluye el código y los archivos de
+instalación, no Python ni los modelos.
+
+NOVEDADES 0.3.2
+- Primera versión distribuida por el actualizador online.
+- Actualizaciones online desde el repositorio público, con aviso y aprobación.
+- Interfaz de dos paneles que se apilan cuando estrechas la ventana.
+- Temas claro y oscuro, botones redondeados e interruptor de glosario con I/O.
+- Indicadores de idioma, caracteres, estado y progreso de traducción.
+- Ajustes y glosario editable en una tabla, sin editar archivos JSON.
+- Alt+Z eliminado. Ctrl+Intro sigue traduciendo dentro de la ventana.
+- Los otros atajos se mantienen y pueden desactivarse desde Ajustes.
+- Motor local, detección y protecciones de la versión 0.2.5 conservados.
+
+ACTUALIZACIONES ONLINE
+- Al iniciar comprueba si hay una versión más reciente en GitHub. Si hay
+  una, aparecerá un aviso. También puedes buscarla desde Ajustes.
+- Pulsa Ver actualización, revisa las novedades y descarga. Cuando esté
+  verificada, pulsa Reiniciar e instalar. Copia cualquier texto pendiente
+  antes de reiniciar y guarda los cambios del editor de glosario.
+- Se preservan config.json, glosario.json, .venv y los modelos existentes.
+  Si cambian las dependencias, se pedirá una instalación completa.
+- Las versiones anteriores se conservan en .updates/backup-... y el
+  registro de la última aplicación está en actualizacion.log. Si se
+  produce un fallo inesperado, cierra el traductor y recupera solo los
+  archivos de código desde la copia de seguridad; no sobrescribas datos.
+- La descarga se verifica por SHA-256, tamaño, versión y contenido. Solo
+  se acepta el origen del repositorio del proyecto mediante HTTPS.
+  No necesita token ni enviar tu texto. Puedes desactivar la comprobación
+  automática y seguir traduciendo sin Internet.
+
+USO
+- Automático detecta español o inglés y traduce al otro idioma. Si el
+  idioma resulta ambiguo, elige la dirección manualmente.
+- Pega o escribe texto, traduce y copia el resultado. Puedes editarlo
+  antes de copiar. Si cambias el original o la configuración que afecta
+  a la traducción, vuelve a pulsar Traducir.
+- Ctrl+Alt+3 es el atajo global para detección automática; Ctrl+Alt+1 para
+  traducir al español y Ctrl+Alt+2 para traducir al inglés. Selecciona texto
+  primero. Con copia automática activa no hace falta pulsar Ctrl+C.
+- Pegar en origen intenta verificar la ventana y el texto seleccionado.
+  Revisa siempre el destino. No pulsa Enter ni envía mensajes.
+- Ajustes > Editar glosario Waze: selecciona un grupo, añade o modifica
+  términos y pulsa Guardar cambios para aplicarlos.
+- Depuración muestra el registro y deja reiniciar el motor de Argos si
+  está inactivo. Si el motor produce una repetición anómala, puede
+  reintentar una vez en un proceso nuevo. El tiempo máximo por llamada
+  es de 60 segundos. Cada línea puede traducirse por separado: revisa
+  el contexto y formato. El registro no incluye el texto de los mensajes.
+
+COMPROBACIÓN RÁPIDA
+Prueba en automático ambos textos:
+ La ventana de scripts no está traducida 😊
+ The scripts window is not translated 😊
+Comprueba los dos sentidos, Ctrl+Intro, glosario, temas y Depuración.
+Comprueba que Alt+Z ya no activa la traducción.
+
+SI NO ARRANCA
+Abre PowerShell en la carpeta nueva y ejecuta:
+ .\.venv\Scripts\python.exe app.py
+Si falla la instalación, copia el mensaje que muestra Instalar.bat.
+No borres la carpeta antigua hasta comprobar que todo funciona.
+
+VERIFICACIÓN
+El motor de traducción y de detección no se ha modificado. Pruebas
+automatizadas de código y de la interfaz Tk en Linux con motor simulado:
+51 pruebas aprobadas, incluidas las de la interfaz y del actualizador. Falta validar en Windows la instalación, los modelos reales
+de Argos/Lingua y la integración de atajos, inicio y bandeja.
+Para ejecutar los tests desde esta carpeta:
+ .\.venv\Scripts\python.exe -m unittest discover -v

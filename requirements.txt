@@ -1,0 +1,4 @@
+argostranslate==1.11.0
+pystray==0.19.5
+Pillow>=10
+lingua-language-detector==2.1.1
