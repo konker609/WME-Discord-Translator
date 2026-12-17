@@ -6,3 +6,5 @@ glosario.json
 *.log
 *.tmp
 .updates/
+WME Discord Translator.exe
+wme-launcher-*/

@@ -7,6 +7,9 @@ from preferences import THEME_LABELS, load_settings, save_settings, validate_glo
 from appearance import apply_palette, resolve_theme
 from version import VERSION
 import updater
+import native_launcher
+from brand_icon import make_icon
+from PIL import ImageTk
 from glossary_editor import GlossaryEditor
 import win_tools as win
 import sys
@@ -81,6 +84,10 @@ class App:
         self.update_status=tk.StringVar(value='Versión instalada: '+VERSION)
         self.update_notice_text=tk.StringVar(value='')
         self.update_action_text=tk.StringVar(value='Ver actualización')
+        self.launcher_status=tk.StringVar(value='El ejecutable se crea en Windows.' if sys.platform!='win32' else 'Preparando el acceso ejecutable…')
+        self.launcher_building=False
+        self.launcher_after=None
+        self.app_folder=Path(__file__).resolve().parent
         self.capture=None; self.origin=None; self.tray=None; self.exiting=False; self.pending=False
         self.status=tk.StringVar(value='Pega o escribe un mensaje para traducir.')
         self.hotstatus=tk.StringVar(value='Atajos globales desactivados.')
@@ -96,6 +103,8 @@ class App:
         self.effective_theme=resolve_theme(self.theme.get())
         self.palette=apply_palette(root,self.effective_theme)
         root.title(f'WME Discord Translator · {VERSION}')
+        self.app_icon=ImageTk.PhotoImage(make_icon(64),master=root)
+        root.iconphoto(True,self.app_icon)
         root.geometry('1000x650')
         root.minsize(500,650)
 
@@ -183,6 +192,8 @@ class App:
         if '--tray' in sys.argv and self.tray: root.after(100,self.hide)
         else: self.source.focus_set()
         self.update_after=root.after(1800,lambda:self.check_for_updates(False)) if enable_updates and self.check_updates.get() else None
+        if sys.platform=='win32' and motor is None:
+            self.launcher_after=root.after(2500,self.prepare_native_launcher)
 
     def make_panel(self,parent,title,language,count):
         card=ttk.Frame(parent,style='Card.TFrame',padding=12)
@@ -316,7 +327,7 @@ class App:
         dialog=tk.Toplevel(self.root)
         self.settings_window=dialog
         dialog.title('Ajustes · WME Discord Translator')
-        dialog.geometry('540x680'); dialog.minsize(480,630); dialog.transient(self.root)
+        dialog.geometry('540x735'); dialog.minsize(480,690); dialog.transient(self.root)
         body=ttk.Frame(dialog,padding=18); body.pack(fill='both',expand=True)
         ttk.Label(body,text='Ajustes',style='Title.TLabel').pack(anchor='w',pady=(0,12))
         ttk.Label(body,text='Apariencia',style='Section.TLabel').pack(anchor='w')
@@ -339,6 +350,10 @@ class App:
                         state='normal' if sys.platform=='win32' else 'disabled').pack(anchor='w',pady=(4,0))
         if sys.platform=='win32':
             ttk.Checkbutton(body,text='Iniciar con Windows',variable=self.autostart,command=self.toggle_startup).pack(anchor='w')
+            ttk.Label(body,textvariable=self.launcher_status,style='Muted.TLabel',wraplength=440).pack(anchor='w',pady=(4,0))
+            access=ttk.Frame(body); access.pack(fill='x',pady=(4,0))
+            ttk.Button(access,text='Crear ejecutable',command=self.prepare_native_launcher).pack(side='left')
+            ttk.Button(access,text='Abrir carpeta',command=self.open_app_folder).pack(side='left',padx=6)
         ttk.Separator(body).pack(fill='x',pady=7)
         ttk.Label(body,text='Actualizaciones',style='Section.TLabel').pack(anchor='w')
         ttk.Checkbutton(body,text='  Comprobar al iniciar',variable=self.check_updates,
@@ -349,6 +364,24 @@ class App:
         ttk.Button(bar,text='Salir del traductor',command=self.close).pack(side='left')
         ttk.Button(bar,text='Cerrar',command=dialog.destroy).pack(side='right')
         dialog.configure(background=self.palette['base'])
+
+    def open_app_folder(self):
+        if sys.platform=='win32':
+            try: os.startfile(str(self.app_folder))
+            except OSError as exc: self.launcher_status.set('No se pudo abrir la carpeta: '+str(exc))
+
+    def prepare_native_launcher(self):
+        if sys.platform!='win32' or self.launcher_building: return
+        self.launcher_building=True
+        self.launcher_status.set('Generando el ejecutable con el icono…')
+        def build():
+            try:
+                existed=native_launcher.existing_launcher(self.app_folder)
+                path=native_launcher.create_launcher(self.app_folder)
+                self.events.put(('launcher_ready',(path.name,not existed)))
+            except Exception as exc:
+                self.events.put(('launcher_error',str(exc)))
+        threading.Thread(target=build,daemon=True).start()
 
     def check_for_updates(self, manual=False):
         if not self.enable_updates or self.update_checking or self.update_downloading: return
@@ -399,8 +432,8 @@ class App:
     def update_next(self):
         if self.update_downloading or not self.update_release: return
         if self.update_stage:
-            if self.busy or self.pending:
-                self.update_status.set('Espera a que termine la traducción en curso.')
+            if self.busy or self.pending or self.launcher_building:
+                self.update_status.set('Espera a que termine la operación en curso.')
                 return
             if self.glossary_window is not None and self.glossary_window.winfo_exists():
                 self.update_status.set('Cierra primero el editor de glosario y guarda los cambios.')
@@ -592,9 +625,7 @@ class App:
     def init_tray(self):
         try:
             import pystray
-            from PIL import Image, ImageDraw
-            icon=Image.new('RGB',(64,64),'#176b87'); d=ImageDraw.Draw(icon)
-            d.rounded_rectangle((5,5,59,59),radius=10,fill='#176b87'); d.text((12,15),'EN',fill='white'); d.text((30,36),'ES',fill='white'); d.line((10,32,54,32),fill='white',width=2)
+            icon=make_icon(64)
             self.tray=pystray.Icon('wme_translator',icon,'WME Discord Translator',menu=pystray.Menu(pystray.MenuItem('Abrir',lambda:self.events.put(('show',None)),default=True),pystray.MenuItem('Salir',lambda:self.events.put(('exit',None)))))
             self.tray.run_detached()
         except Exception as e:
@@ -682,6 +713,16 @@ class App:
                 elif kind=='shortcut':
                     generation,direction=data
                     if generation==self.hotkey_generation and self.global_hotkeys.get(): self.shortcut(direction)
+                elif kind=='launcher_ready':
+                    self.launcher_building=False
+                    name,created=data
+                    self.launcher_status.set('Listo: '+name)
+                    if created and not self.busy and not self.source.get('1.0','end-1c').strip():
+                        self.status.set('Ejecutable disponible en la carpeta del traductor.')
+                elif kind=='launcher_error':
+                    self.launcher_building=False
+                    self.launcher_status.set('No se pudo crear el ejecutable. '+data)
+                    LOGGER.warning('No se pudo generar el lanzador nativo')
                 elif kind=='update_checked':
                     self.update_checking=False
                     release,manual=data
@@ -736,6 +777,8 @@ class App:
             self.root.after_cancel(self.poll_after)
         if getattr(self,'update_after',None):
             self.root.after_cancel(self.update_after)
+        if getattr(self,'launcher_after',None):
+            self.root.after_cancel(self.launcher_after)
         if self.update_stage and not self.update_launching:
             shutil.rmtree(self.update_stage,ignore_errors=True)
         if not self.busy: self.motor.close()
@@ -755,4 +798,12 @@ if __name__=='__main__':
             if '--tray' not in sys.argv:
                 ctypes.windll.user32.MessageBoxW(None,'El traductor ya está abierto. Busca su icono junto al reloj.','WME Discord Translator',0)
             sys.exit(0)
+    if sys.platform=='win32':
+        try:
+            fn=ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+            fn.argtypes=[wintypes.LPCWSTR]
+            fn.restype=ctypes.c_long
+            fn('konker609.WME.DiscordTranslator')
+        except (AttributeError,OSError):
+            pass
     root=tk.Tk(); App(root); root.mainloop()

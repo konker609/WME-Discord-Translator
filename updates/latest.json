@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "0.3.4",
-  "sha256": "c00354178f0cc5900922df6930a81a77c4a307ffbe226f085a500186d0e37667",
-  "size": 48919,
-  "notes": "Más temas en Ajustes.\n• Claro, Oscuro, Grafito, Medianoche y Negro total.\n• Automático sigue el tema de aplicaciones de Windows.\n• Selector de texto sencillo; recuerda tu elección."
+  "version": "0.3.5",
+  "sha256": "846842b44d1ed4b8b479fe15c8acd79b0de70a5b99ed3a082c7f4f91c35010af",
+  "size": 55648,
+  "notes": "Nuevo icono y acceso ejecutable.\n• Genera WME Discord Translator.exe al iniciar en Windows, si dispone del compilador .NET Framework.\n• Icono original en la ventana y bandeja del sistema.\n• Ajustes permite crear el ejecutable y abrir su carpeta.\n• Abrir.bat sigue siendo el respaldo."
 }

@@ -1,4 +1,4 @@
-﻿WME DISCORD TRANSLATOR 0.3.4 — konker609
+﻿WME DISCORD TRANSLATOR 0.3.5 — konker609
 Instalación completa para Windows 10/11
 
 INSTALACIÓN DESDE CERO
@@ -13,8 +13,10 @@ INSTALACIÓN DESDE CERO
 5. Pulsa Abrir.bat. En la primera apertura prepara el entorno, instala las
    dependencias que falten y configura los modelos EN→ES y ES→EN.
    Cuando termine, abrirá el traductor automáticamente.
-6. Las siguientes veces basta con pulsar Abrir.bat; no vuelve a instalar
-   nada si el entorno ya está listo. Comprueba que muestra la versión 0.3.4.
+6. Después de abrir la aplicación, crea WME Discord Translator.exe con
+   su nuevo icono si está disponible el compilador local de Windows.
+   Puedes utilizar ese archivo en las siguientes aperturas, o Abrir.bat
+   como respaldo. No vuelven a instalarse dependencias si todo está listo.
 
 Instalar.bat queda únicamente como acceso de compatibilidad para usuarios
 de versiones anteriores: llama al mismo Abrir.bat. No hay que ejecutarlo.
@@ -27,7 +29,11 @@ la traducción funciona de forma local. Argos reutiliza los modelos de
 idioma ya instalados. El ZIP incluye el código y los archivos de
 instalación, no Python ni los modelos.
 
-NOVEDADES 0.3.4
+NOVEDADES 0.3.5
+- Nuevo icono en la ventana, bandeja y lanzador ejecutable de Windows.
+- Genera WME Discord Translator.exe en la carpeta de la aplicación si
+  el compilador de .NET Framework está disponible. Si no, Abrir.bat
+  sigue funcionando. Ajustes > Ventana e inicio permite reintentar.
 - Selector de temas: Claro, Oscuro, Grafito, Medianoche, Negro total y
   Automático (sigue los cambios del tema de aplicaciones de Windows).
 - Un único acceso: Abrir.bat prepara la instalación y después abre el traductor.
@@ -93,7 +99,7 @@ No borres la carpeta antigua hasta comprobar que todo funciona.
 VERIFICACIÓN
 El motor de traducción y de detección no se ha modificado. Pruebas
 automatizadas de código y de la interfaz Tk en Linux con motor simulado:
-63 pruebas aprobadas, incluidas las de la interfaz y del actualizador. El propietario ha confirmado la actualización online en Windows. Falta validar en Windows el nuevo modo automático, los modelos reales
+68 pruebas aprobadas, incluidas las de la interfaz y del actualizador. El propietario ha confirmado la actualización online en Windows. El propietario confirmó el selector de temas. Falta validar en Windows la generación y apertura del nuevo ejecutable y los modelos reales
 de Argos/Lingua y la integración de atajos, inicio y bandeja.
 Para ejecutar los tests desde esta carpeta:
  .\.venv\Scripts\python.exe -m unittest discover -v

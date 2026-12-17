@@ -36,7 +36,7 @@ STATIC_FILES = frozenset({
     "LEEME.txt", "requirements.txt", "glosario.predeterminado.json",
 })
 REQUIRED = STATIC_FILES | {
-    "app.py", "version.py", "updater.py", "appearance.py", "preferences.py", "launcher.py",
+    "app.py", "version.py", "updater.py", "appearance.py", "preferences.py", "launcher.py", "native_launcher.py", "brand_icon.py",
     "engine.py", "motor_local.py", "language_detection.py", "diagnostics.py",
     "glossary_editor.py", "setup_models.py", "win_tools.py",
 }
