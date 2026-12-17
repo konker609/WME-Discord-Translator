@@ -1,6 +1,15 @@
 import json
 from pathlib import Path
 
+THEME_LABELS = {
+    'light': 'Claro',
+    'dark': 'Oscuro',
+    'graphite': 'Grafito',
+    'midnight': 'Medianoche',
+    'black': 'Negro total',
+    'auto': 'Automático',
+}
+
 DEFAULT = {'auto_select': True, 'tray_on_close': False, 'glossary': True,
            'theme': 'dark', 'global_hotkeys': True, 'check_updates': True}
 
@@ -14,7 +23,7 @@ def normalize_settings(data):
         if isinstance(default, bool):
             if type(value) is bool:
                 output[key] = value
-        elif key == 'theme' and value in ('dark', 'light'):
+        elif key == 'theme' and isinstance(value, str) and value in THEME_LABELS:
             output[key] = value
     return output
 

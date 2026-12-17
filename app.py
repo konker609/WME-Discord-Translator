@@ -3,8 +3,8 @@ import shutil
 import json
 import time
 from pathlib import Path
-from preferences import load_settings, save_settings, validate_glossary
-from appearance import apply_palette
+from preferences import THEME_LABELS, load_settings, save_settings, validate_glossary
+from appearance import apply_palette, resolve_theme
 from version import VERSION
 import updater
 from glossary_editor import GlossaryEditor
@@ -71,6 +71,8 @@ class App:
         self.auto_select=tk.BooleanVar(value=settings['auto_select']); self.tray_on_close=tk.BooleanVar(value=settings['tray_on_close'])
         self.global_hotkeys=tk.BooleanVar(value=settings['global_hotkeys'])
         self.theme=tk.StringVar(value=settings['theme'])
+        self.theme_label=tk.StringVar(value=THEME_LABELS[self.theme.get()])
+        self.next_theme_check=0.0
         self.check_updates=tk.BooleanVar(value=settings['check_updates'])
         self.enable_updates=enable_updates
         self.update_release=None; self.update_stage=None
@@ -91,7 +93,8 @@ class App:
         if sys.platform=='win32':
             try: self.autostart.set(win.startup())
             except OSError: pass
-        self.palette=apply_palette(root,self.theme.get())
+        self.effective_theme=resolve_theme(self.theme.get())
+        self.palette=apply_palette(root,self.effective_theme)
         root.title(f'WME Discord Translator · {VERSION}')
         root.geometry('1000x650')
         root.minsize(500,650)
@@ -272,9 +275,23 @@ class App:
         self.status.set('Pega o escribe un mensaje para traducir.')
         self.source.focus_set()
 
+    def refresh_theme(self):
+        effective=resolve_theme(self.theme.get())
+        if effective!=self.effective_theme:
+            self.palette=apply_palette(self.root,effective)
+            self.effective_theme=effective
+
     def set_theme(self):
-        self.palette=apply_palette(self.root,self.theme.get())
+        self.theme_label.set(THEME_LABELS[self.theme.get()])
+        self.refresh_theme()
         self.save_prefs()
+
+    def choose_theme(self,_event=None):
+        for key,label in THEME_LABELS.items():
+            if label==self.theme_label.get():
+                self.theme.set(key)
+                self.set_theme()
+                break
 
     def set_hotkeys(self):
         self.hotkey_generation+=1
@@ -304,8 +321,10 @@ class App:
         ttk.Label(body,text='Ajustes',style='Title.TLabel').pack(anchor='w',pady=(0,12))
         ttk.Label(body,text='Apariencia',style='Section.TLabel').pack(anchor='w')
         theme=ttk.Frame(body); theme.pack(fill='x',pady=(4,10))
-        ttk.Radiobutton(theme,text='Oscuro',variable=self.theme,value='dark',command=self.set_theme).pack(side='left')
-        ttk.Radiobutton(theme,text='Claro',variable=self.theme,value='light',command=self.set_theme).pack(side='left',padx=12)
+        selector=ttk.Combobox(theme,textvariable=self.theme_label,values=list(THEME_LABELS.values()),
+                              state='readonly',width=22)
+        selector.pack(side='left',fill='x',expand=True)
+        selector.bind('<<ComboboxSelected>>',self.choose_theme)
         ttk.Separator(body).pack(fill='x',pady=7)
         ttk.Label(body,text='Traducción y portapapeles',style='Section.TLabel').pack(anchor='w',pady=(3,5))
         ttk.Checkbutton(body,text='Activar atajos globales',variable=self.global_hotkeys,command=self.change_hotkeys,
@@ -648,6 +667,10 @@ class App:
             win.chord('V'); self.pending=False; self.origin=None; self.replace_button.config(state='disabled'); self.status.set('Traducción pegada. Revisa antes de enviar.')
         self.root.after(180,begin)
     def poll(self):
+        now=time.monotonic()
+        if self.theme.get()=='auto' and now>=self.next_theme_check:
+            self.next_theme_check=now+2.0
+            self.refresh_theme()
         try:
             while True:
                 kind,data=self.events.get_nowait()

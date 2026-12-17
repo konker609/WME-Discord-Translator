@@ -68,7 +68,7 @@ class GuiTests(unittest.TestCase):
         self.assertFalse(self.root.bind('<Alt-KeyPress-z>'))
 
     def test_theme_and_compact_controls(self):
-        for theme in ('light','dark','light'):
+        for theme in ('light','graphite','midnight','black','dark','light'):
             self.ui.theme.set(theme)
             self.ui.set_theme()
             self.pump()
@@ -84,6 +84,26 @@ class GuiTests(unittest.TestCase):
         self.ui.glossary_toggle.invoke()
         self.assertNotEqual(before,self.ui.use_glossary.get())
 
+    def test_auto_theme_and_selector(self):
+        from preferences import THEME_LABELS
+        from tkinter import ttk
+        self.ui.open_settings(); self.pump()
+        def controls(widget):
+            yield widget
+            for child in widget.winfo_children():
+                yield from controls(child)
+        selector=next(w for w in controls(self.ui.settings_window) if isinstance(w,ttk.Combobox))
+        self.assertEqual(tuple(selector['values']),tuple(THEME_LABELS.values()))
+        with patch('appearance.system_theme',return_value='light'):
+            selector.set('Automático')
+            selector.event_generate('<<ComboboxSelected>>')
+            self.pump(lambda:self.ui.effective_theme=='light')
+        self.assertEqual(load_settings(self.prefs)['theme'],'auto')
+        with patch('appearance.system_theme',return_value='dark'):
+            self.ui.next_theme_check=0.0
+            self.pump(lambda:self.ui.effective_theme=='dark')
+        self.assertEqual(self.ui.source.cget('background'),PALETTES['dark']['field'])
+        self.assertEqual(load_settings(self.prefs)['theme'],'auto')
     def test_glossary_edit(self):
         saved=Mock()
         ge=GlossaryEditor(self.root,self.glossary,self.ui.palette,saved)

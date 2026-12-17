@@ -1,4 +1,5 @@
 """Palette and ttk styles for the translator. No extra GUI dependencies."""
+import sys
 import tkinter as tk
 from tkinter import ttk, font
 from PIL import Image, ImageDraw, ImageTk
@@ -20,7 +21,52 @@ PALETTES = {
         'selection': '#c0e8e4', 'on_selection': '#143c3c', 'warn': '#875407',
         'disabled': '#758394',
     },
+    'graphite': {
+        'base': '#202326', 'surface': '#2b3034', 'field': '#24282c',
+        'border': '#4c535a', 'text': '#f4f6f7', 'muted': '#bbc3c9',
+        'button': '#383f45', 'hover': '#48525b', 'selected': '#355350',
+        'accent': '#52d2c2', 'accent_hover': '#82e3d8', 'on_accent': '#102723',
+        'selection': '#406965', 'on_selection': '#ffffff', 'warn': '#f3c477',
+        'disabled': '#929ba3',
+    },
+    'midnight': {
+        'base': '#0b1124', 'surface': '#151f38', 'field': '#10192e',
+        'border': '#374668', 'text': '#ecf3ff', 'muted': '#aebed9',
+        'button': '#243454', 'hover': '#34486e', 'selected': '#29496c',
+        'accent': '#79baff', 'accent_hover': '#a4d0ff', 'on_accent': '#10223a',
+        'selection': '#335989', 'on_selection': '#ffffff', 'warn': '#f3c477',
+        'disabled': '#8296b5',
+    },
+    'black': {
+        'base': '#000000', 'surface': '#111111', 'field': '#080808',
+        'border': '#424242', 'text': '#f6f6f6', 'muted': '#bdbdbd',
+        'button': '#222222', 'hover': '#353535', 'selected': '#193d39',
+        'accent': '#47d4c6', 'accent_hover': '#71e2d6', 'on_accent': '#102723',
+        'selection': '#315a55', 'on_selection': '#ffffff', 'warn': '#f3c477',
+        'disabled': '#888888',
+    },
 }
+
+
+def system_theme():
+    """Read the Windows app theme without changing the user's settings."""
+    if sys.platform == 'win32':
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize') as key:
+                value, _ = winreg.QueryValueEx(key, 'AppsUseLightTheme')
+                if value in (0, 1):
+                    return 'light' if value else 'dark'
+        except (OSError, ImportError):
+            pass
+    return 'dark'
+
+
+def resolve_theme(name):
+    if name == 'auto':
+        return 'light' if system_theme() == 'light' else 'dark'
+    return name if name in PALETTES else 'dark'
 
 
 def rounded_controls(root, style, name, p):
@@ -126,6 +172,7 @@ def rounded_controls(root, style, name, p):
 
 def apply_palette(root, name):
     """Update named styles, including open dialogs, and native Text widgets."""
+    name = resolve_theme(name)
     p = PALETTES[name]
     style = ttk.Style(root)
     style.theme_use('clam')
@@ -203,6 +250,15 @@ def apply_palette(root, name):
             widget.configure(background=p['field'], foreground=p['text'], insertbackground=p['text'],
                              selectbackground=p['selection'], selectforeground=p['on_selection'],
                              highlightbackground=p['border'], highlightcolor=p['accent'])
+        if isinstance(widget, ttk.Combobox):
+            # A combobox's list is cached by Tk; update an existing popup too.
+            try:
+                popdown=widget.tk.call('ttk::combobox::PopdownWindow',str(widget))
+                widget.tk.call(str(popdown)+'.f.l','configure','-background',p['field'],
+                               '-foreground',p['text'],'-selectbackground',p['selection'],
+                               '-selectforeground',p['on_selection'])
+            except tk.TclError:
+                pass
         for child in widget.winfo_children():
             visit(child)
     visit(root)

@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from preferences import DEFAULT, load_settings, save_settings, validate_glossary
+from preferences import DEFAULT, THEME_LABELS, load_settings, save_settings, validate_glossary
 
 class PreferencesTests(unittest.TestCase):
     def test_missing_and_invalid(self):
@@ -21,6 +21,15 @@ class PreferencesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'config.json'; expected=dict(DEFAULT,auto_select=False)
             save_settings(p,expected); self.assertEqual(load_settings(p),expected)
+    def test_all_named_themes_roundtrip(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'config.json'
+            for theme in THEME_LABELS:
+                save_settings(p,dict(DEFAULT,theme=theme))
+                self.assertEqual(load_settings(p)['theme'],theme)
+            for bad in (None, 'unknown', [], {}):
+                save_settings(p,dict(DEFAULT,theme=bad))
+                self.assertEqual(load_settings(p)['theme'],DEFAULT['theme'])
     def test_glossary(self):
         data={'conservar':{'WME':'WME'},'en-es':{},'es-en':{}}
         self.assertEqual(validate_glossary(data),data)
