@@ -3,12 +3,12 @@
 Traductor local español ↔ inglés para editores de Waze. Proyecto personal de konker609.
 
 ## Instalación en Windows
-1. Descarga el [paquete de instalación inicial 0.3.1](../../raw/main/updates/WME_Discord_Translator_v0.3.1_completo.zip) (incluye actualizador online), extrae en una carpeta nueva.
-2. Ejecuta `Instalar.bat` y luego `Abrir.bat`. Requiere Python 3.12 de 64 bits.
-3. Al abrir el traductor, verás el aviso de la versión online 0.3.2: descarga e instala desde la aplicación.
-4. Si ya tenías una versión antigua, puedes copiar `config.json` y `glosario.json` a la nueva carpeta con el traductor cerrado.
+1. Descarga el [paquete completo 0.3.3](../../raw/main/updates/WME_Discord_Translator_v0.3.3_completo.zip) y extráelo en una carpeta nueva.
+2. Si ya tenías una versión antigua, puedes copiar `config.json` y `glosario.json` a la nueva carpeta con el traductor cerrado.
+3. Ejecuta únicamente `Abrir.bat`. Requiere Python 3.12 de 64 bits. La primera apertura prepara las dependencias y los modelos que falten y abre el traductor. Las siguientes aperturas no reinstalan nada.
+4. Si ya usas el actualizador online de la 0.3.1 o 0.3.2, instala la nueva versión desde la aplicación sin descargar un ZIP manualmente.
 
-También puedes instalar directamente la [versión actual 0.3.2](../../raw/main/updates/WME_Discord_Translator_v0.3.2_completo.zip).
+`Instalar.bat` se mantiene temporalmente como acceso de compatibilidad; hace exactamente lo mismo que `Abrir.bat`.
 
 El motor Argos Translate funciona de forma local sin Internet tras instalar los modelos. El programa solo consulta GitHub para comprobar y descargar actualizaciones. La aprobación es manual. No incluye credenciales ni datos de usuario. Los ajustes, glosario, entorno Python y modelos se conservan; si cambian las dependencias, será necesaria una instalación completa.
 
@@ -18,4 +18,4 @@ El motor Argos Translate funciona de forma local sin Internet tras instalar los 
 ## Pruebas
 `python -m unittest discover -v`
 
-La última comprobación local cubrió 51 pruebas con motor simulado y Tk en Linux. La instalación, el reinicio automático y los modelos reales deben validarse en Windows.
+La última comprobación local cubrió 58 pruebas con motor simulado y Tk en Linux. La instalación, el reinicio automático y los modelos reales deben validarse en Windows.
